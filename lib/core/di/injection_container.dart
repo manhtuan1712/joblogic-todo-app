@@ -6,6 +6,7 @@ import 'package:joblogic_todo_app/features/sync/data/datasources/sync_local_data
 import 'package:joblogic_todo_app/features/sync/data/datasources/sync_remote_datasource.dart';
 import 'package:joblogic_todo_app/features/sync/data/repositories/sync_repository_impl.dart';
 import 'package:joblogic_todo_app/features/sync/domain/repositories/sync_repository.dart';
+import 'package:joblogic_todo_app/features/sync/domain/usecases/create_item_offline.dart';
 import 'package:joblogic_todo_app/features/sync/domain/usecases/get_pending_sync_count.dart';
 import 'package:joblogic_todo_app/features/sync/domain/usecases/sell_item_offline.dart';
 import 'package:joblogic_todo_app/features/sync/domain/usecases/sync_items.dart';
@@ -137,6 +138,7 @@ Future<void> init() async {
       syncItems: sl(),
       getPendingSyncCount: sl(),
       sellItemOffline: sl(),
+      createItemOffline: sl(),
       networkInfo: sl(),
     ),
   );
@@ -145,6 +147,7 @@ Future<void> init() async {
   sl.registerLazySingleton(() => SyncItems(sl()));
   sl.registerLazySingleton(() => GetPendingSyncCount(sl()));
   sl.registerLazySingleton(() => SellItemOffline(sl()));
+  sl.registerLazySingleton(() => CreateItemOffline(sl()));
 
   // Repository
   sl.registerLazySingleton<SyncRepository>(

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:joblogic_todo_app/core/network/network_info.dart';
 import 'package:joblogic_todo_app/core/usecases/usecase.dart';
+import 'package:joblogic_todo_app/features/sync/domain/usecases/create_item_offline.dart';
 import 'package:joblogic_todo_app/features/sync/domain/usecases/get_pending_sync_count.dart';
 import 'package:joblogic_todo_app/features/sync/domain/usecases/sell_item_offline.dart';
 import 'package:joblogic_todo_app/features/sync/domain/usecases/sync_items.dart';
@@ -19,6 +20,8 @@ class StartSync extends SyncEvent {}
 
 class CheckPendingSync extends SyncEvent {}
 
+class InitializeSync extends SyncEvent {}
+
 class SellItemOfflineEvent extends SyncEvent {
   final String itemId;
 
@@ -26,6 +29,15 @@ class SellItemOfflineEvent extends SyncEvent {
 
   @override
   List<Object?> get props => [itemId];
+}
+
+class CreateItemOfflineEvent extends SyncEvent {
+  final Map<String, dynamic> itemData;
+
+  const CreateItemOfflineEvent(this.itemData);
+
+  @override
+  List<Object?> get props => [itemData];
 }
 
 class ConnectivityChanged extends SyncEvent {
@@ -107,18 +119,22 @@ class SyncBloc extends Bloc<SyncEvent, SyncState> {
   final SyncItems syncItems;
   final GetPendingSyncCount getPendingSyncCount;
   final SellItemOffline sellItemOffline;
+  final CreateItemOffline createItemOffline;
   final NetworkInfo networkInfo;
 
   SyncBloc({
     required this.syncItems,
     required this.getPendingSyncCount,
     required this.sellItemOffline,
+    required this.createItemOffline,
     required this.networkInfo,
   }) : super(SyncInitial()) {
     on<StartSync>(_onStartSync);
     on<CheckPendingSync>(_onCheckPendingSync);
     on<SellItemOfflineEvent>(_onSellItemOffline);
+    on<CreateItemOfflineEvent>(_onCreateItemOffline);
     on<ConnectivityChanged>(_onConnectivityChanged);
+    on<InitializeSync>(_onInitializeSync);
     networkInfo.onConnectivityChanged.listen((isConnected) {
       add(ConnectivityChanged(isConnected));
     });
@@ -185,6 +201,18 @@ class SyncBloc extends Bloc<SyncEvent, SyncState> {
     );
   }
 
+  Future<void> _onCreateItemOffline(
+    CreateItemOfflineEvent event,
+    Emitter<SyncState> emit,
+  ) async {
+    final result = await createItemOffline(event.itemData);
+
+    result.fold(
+      (failure) => emit(SyncError(failure.message)),
+      (_) => add(CheckPendingSync()),
+    );
+  }
+
   Future<void> _onConnectivityChanged(
     ConnectivityChanged event,
     Emitter<SyncState> emit,
@@ -195,6 +223,22 @@ class SyncBloc extends Bloc<SyncEvent, SyncState> {
       if (event.isConnected && currentState.pendingCount > 0) {
         add(StartSync());
       }
+    }
+  }
+
+  Future<void> _onInitializeSync(
+    InitializeSync event,
+    Emitter<SyncState> emit,
+  ) async {
+    final isOnline = await networkInfo.isConnected;
+    final countResult = await getPendingSyncCount(const NoParams());
+
+    final pendingCount = countResult.fold((_) => 0, (count) => count);
+
+    emit(SyncIdle(pendingCount: pendingCount, isOnline: isOnline));
+
+    if (isOnline && pendingCount > 0) {
+      add(StartSync());
     }
   }
 

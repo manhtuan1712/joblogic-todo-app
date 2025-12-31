@@ -150,7 +150,7 @@
       "id": "1",
       "name": "MacBook Pro 16\"",
       "description": "Apple M3 Pro chip, 18GB RAM, 512GB SSD. Perfect for development and creative work.",
-      "price": 2499.00,
+      "price": 2499,
       "imageUrl": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/mbp16-spacegray-select-202310",
       "category": "Electronics",
       "rating": 4.8,
@@ -198,7 +198,7 @@
       "id": "5",
       "name": "Wireless Noise-Canceling Headphones",
       "description": "Sony WH-1000XM5 with 30-hour battery life and premium sound quality.",
-      "price": 349.00,
+      "price": 349,
       "imageUrl": null,
       "category": "Electronics",
       "rating": 4.6,
@@ -222,7 +222,7 @@
       "id": "7",
       "name": "Smart Home Hub",
       "description": "Control all your smart devices from one central hub. Works with Alexa and Google.",
-      "price": 129.00,
+      "price": 129,
       "imageUrl": null,
       "category": "Electronics",
       "rating": 4.4,
@@ -234,7 +234,7 @@
       "id": "8",
       "name": "Premium Kitchen Knife Set",
       "description": "German steel 15-piece set with wooden block.",
-      "price": 249.00,
+      "price": 249,
       "imageUrl": null,
       "category": "Home",
       "rating": 4.7,
@@ -282,7 +282,7 @@
       "id": "12",
       "name": "Standing Desk",
       "description": "Electric height adjustable desk, 60\" x 30\", white frame with walnut top.",
-      "price": 599.00,
+      "price": 599,
       "imageUrl": null,
       "category": "Furniture",
       "rating": 4.4,
@@ -291,6 +291,30 @@
       "createdAt": "2024-12-12T10:00:00.000Z"
     }
   ],
-  "sync": []
+  "sync": [
+    {
+      "id": "d037",
+      "action": "create",
+      "payload": "{\"id\":\"9fdeed69-1a61-4441-8a39-9b717d4be2dd\",\"name\":\"test offline 1\",\"description\":\"abc\",\"price\":100.0,\"quantity\":1,\"category\":\"Home & Garden\",\"created_at\":\"2025-12-31T21:54:13.909987\",\"updated_at\":\"2025-12-31T21:54:13.909987\",\"is_sold\":0,\"sold_at\":null}",
+      "createdAt": "2025-12-31T21:54:13.918865"
+    },
+    {
+      "id": "3f54",
+      "action": "create",
+      "payload": "{\"id\":\"f87eb38b-71df-425a-88a4-4177f2b7dc5e\",\"name\":\"item 1\",\"description\":\"abc\",\"price\":100.0,\"quantity\":1,\"category\":\"Sports\",\"created_at\":\"2025-12-31T22:03:43.546045\",\"updated_at\":\"2025-12-31T22:03:43.546045\",\"is_sold\":0,\"sold_at\":null}",
+      "createdAt": "2025-12-31T22:03:43.551405"
+    },
+    {
+      "id": "bfcc",
+      "action": "create",
+      "payload": "{\"id\":\"79a64b2d-a6e3-4877-8514-4023943f4af5\",\"name\":\"item 2\",\"description\":\"abc\",\"price\":2000.0,\"quantity\":1,\"category\":\"Books\",\"created_at\":\"2025-12-31T22:03:51.801907\",\"updated_at\":\"2025-12-31T22:03:51.801907\",\"is_sold\":0,\"sold_at\":null}",
+      "createdAt": "2025-12-31T22:03:51.803507"
+    },
+    {
+      "id": "da6a",
+      "action": "create",
+      "payload": "{\"id\":\"9335b4d9-6c6d-4c3d-8c05-1b4dde9dc52e\",\"name\":\"item3\",\"description\":\"abc\",\"price\":200.0,\"quantity\":1,\"category\":null,\"created_at\":\"2025-12-31T22:04:15.459050\",\"updated_at\":\"2025-12-31T22:04:15.459050\",\"is_sold\":0,\"sold_at\":null}",
+      "createdAt": "2025-12-31T22:04:15.460051"
+    }
+  ]
 }
-

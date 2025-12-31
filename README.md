@@ -112,19 +112,53 @@ lib/
    json-server --watch db.json --port 3000
    ```
 
-4. **Configure API URL (if needed)**
-   
-   For iOS Simulator: Use `localhost` (default)
-   
-   For Android Emulator: Update `lib/core/constants/api_constants.dart`:
-   ```dart
-   static const String baseUrl = 'http://10.0.2.2:3000';
-   ```
-
-5. **Run the app**
+4. **Run the app**
    ```bash
    flutter run
    ```
+
+## 📱 Testing on Different Devices
+
+### API URL Configuration
+
+Update `lib/core/constants/api_constants.dart` based on your target device:
+
+| Device Type | Base URL | Notes |
+|-------------|----------|-------|
+| iOS Simulator | `http://localhost:3000` | Default, works out of the box |
+| Android Emulator | `http://10.0.2.2:3000` | `10.0.2.2` maps to host machine |
+| Real Android/iOS Device | `http://<YOUR_MAC_IP>:3000` | Use your Mac's local IP |
+
+### Testing on Real Device
+
+1. **Find your Mac's IP address**
+   ```bash
+   ipconfig getifaddr en0
+   ```
+
+2. **Update API URL** in `lib/core/constants/api_constants.dart`:
+   ```dart
+   static const String baseUrl = 'http://192.168.x.x:3000'; // Your Mac's IP
+   ```
+
+3. **Restart mock server** to accept network connections:
+   ```bash
+   cd mock_server
+   json-server --watch db.json --port 3000 --host 0.0.0.0
+   ```
+
+4. **Ensure same network** - Your phone and Mac must be on the same WiFi network
+
+5. **Run on device**
+   ```bash
+   # List connected devices
+   flutter devices
+   
+   # Run on specific device
+   flutter run -d <device_id>
+   ```
+
+> ⚠️ **Note**: Your Mac's IP may change when reconnecting to WiFi. Run `ipconfig getifaddr en0` again if the app can't connect.
 
 ## 🧪 Running Tests
 

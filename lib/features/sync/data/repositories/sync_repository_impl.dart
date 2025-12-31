@@ -39,13 +39,18 @@ class SyncRepositoryImpl implements SyncRepository {
           await remoteDataSource.syncItem(item);
           await localDataSource.removeSyncItem(item.id);
 
-          if (item.action == AppConstants.actionSell) {
-            final payloadMap = _parsePayload(item.payload);
-            if (payloadMap != null && payloadMap['itemId'] != null) {
-              await localDataSource.updateItemSyncStatus(
-                payloadMap['itemId'],
-                true,
-              );
+          final payloadMap = _parsePayload(item.payload);
+          if (payloadMap != null) {
+            String? itemId;
+
+            if (item.action == AppConstants.actionSell) {
+              itemId = payloadMap['itemId'];
+            } else if (item.action == AppConstants.actionCreate) {
+              itemId = payloadMap['id'];
+            }
+
+            if (itemId != null) {
+              await localDataSource.updateItemSyncStatus(itemId, true);
             }
           }
         } catch (e) {
@@ -139,5 +144,17 @@ class SyncRepositoryImpl implements SyncRepository {
   @override
   Future<Either<Failure, DateTime?>> getLastSyncTime() async {
     return Right(_lastSyncTime);
+  }
+
+  @override
+  Future<Either<Failure, void>> createItemOffline(
+    Map<String, dynamic> itemData,
+  ) async {
+    try {
+      await localDataSource.createItemOffline(itemData);
+      return const Right(null);
+    } on DatabaseException catch (e) {
+      return Left(DatabaseFailure(message: e.message));
+    }
   }
 }

@@ -106,14 +106,17 @@ class ItemToSellCard extends StatelessWidget {
                       const SizedBox(height: 8),
                       Row(
                         children: [
-                          Text(
-                            '\$${item.price.toStringAsFixed(2)}',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: item.isSold
-                                  ? AppTheme.textLight
-                                  : AppTheme.toSellColor,
+                          Flexible(
+                            child: Text(
+                              '\$${item.price.toStringAsFixed(2)}',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: item.isSold
+                                    ? AppTheme.textLight
+                                    : AppTheme.toSellColor,
+                              ),
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -135,7 +138,7 @@ class ItemToSellCard extends StatelessWidget {
                                 ),
                               ),
                             ),
-                          const Spacer(),
+                          const SizedBox(width: 8),
                           Text(
                             DateFormatter.formatRelative(item.updatedAt),
                             style: const TextStyle(

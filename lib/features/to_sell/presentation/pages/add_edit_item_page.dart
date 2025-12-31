@@ -37,8 +37,9 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.item?.name ?? '');
-    _descriptionController =
-        TextEditingController(text: widget.item?.description ?? '');
+    _descriptionController = TextEditingController(
+      text: widget.item?.description ?? '',
+    );
     _priceController = TextEditingController(
       text: widget.item?.price.toStringAsFixed(2) ?? '',
     );
@@ -137,9 +138,7 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
                       hint: '1',
                       icon: Icons.inventory_2_outlined,
                       keyboardType: TextInputType.number,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                      ],
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       validator: (value) {
                         if (value == null || value.isEmpty) {
                           return 'Enter qty';
@@ -220,7 +219,10 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: AppTheme.toSellColor, width: 2),
+              borderSide: const BorderSide(
+                color: AppTheme.toSellColor,
+                width: 2,
+              ),
             ),
             errorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -254,15 +256,18 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
             value: _selectedCategory,
             hint: const Text('Select category'),
             decoration: const InputDecoration(
-              prefixIcon: Icon(Icons.category_outlined, color: AppTheme.toSellColor),
+              prefixIcon: Icon(
+                Icons.category_outlined,
+                color: AppTheme.toSellColor,
+              ),
               border: InputBorder.none,
-              contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 12,
+              ),
             ),
             items: _categories.map((category) {
-              return DropdownMenuItem(
-                value: category,
-                child: Text(category),
-              );
+              return DropdownMenuItem(value: category, child: Text(category));
             }).toList(),
             onChanged: (value) {
               setState(() => _selectedCategory = value);
@@ -297,4 +302,3 @@ class _AddEditItemPageState extends State<AddEditItemPage> {
     }
   }
 }
-

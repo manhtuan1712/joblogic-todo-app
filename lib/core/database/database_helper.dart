@@ -37,7 +37,7 @@ class DatabaseHelper {
         ${DbConstants.columnUpdatedAt} TEXT NOT NULL,
         ${DbConstants.columnIsSold} INTEGER NOT NULL DEFAULT 0,
         ${DbConstants.columnSoldAt} TEXT,
-        ${DbConstants.columnIsSynced} INTEGER NOT NULL DEFAULT 0
+        ${DbConstants.columnIsSynced} INTEGER NOT NULL DEFAULT 1
       )
     ''');
 
@@ -65,7 +65,15 @@ class DatabaseHelper {
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
-    //TODO Handle database migrations
+    if (oldVersion < 2) {
+      // Migration v1 -> v2: Mark non-sold items as synced by default
+      // Only items that are sold and pending sync should remain unsynced
+      await db.execute('''
+        UPDATE ${DbConstants.tableItemToSell} 
+        SET ${DbConstants.columnIsSynced} = 1 
+        WHERE ${DbConstants.columnIsSold} = 0
+      ''');
+    }
   }
 
   Future<void> close() async {

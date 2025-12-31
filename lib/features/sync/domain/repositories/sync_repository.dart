@@ -15,6 +15,9 @@ abstract class SyncRepository {
 
   Future<Either<Failure, void>> sellItemOffline(String itemId);
 
+  Future<Either<Failure, void>> createItemOffline(
+    Map<String, dynamic> itemData,
+  );
+
   Future<Either<Failure, DateTime?>> getLastSyncTime();
 }
-

@@ -106,7 +106,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     toCallBloc.add(const LoadPersonsToCall());
     toBuyBloc.add(const LoadItemsToBuy());
     toSellBloc.add(const LoadItemsToSell());
-    syncBloc.add(CheckPendingSync());
+    syncBloc.add(InitializeSync());
 
     emit(const HomeLoaded());
   }

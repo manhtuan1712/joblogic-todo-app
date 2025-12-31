@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 import 'package:joblogic_todo_app/core/theme/app_theme.dart';
+import 'package:joblogic_todo_app/features/sync/presentation/bloc/sync_bloc.dart';
 import 'package:joblogic_todo_app/features/to_sell/domain/entities/item_to_sell.dart';
 import 'package:joblogic_todo_app/features/to_sell/presentation/bloc/to_sell_bloc.dart';
 import 'package:joblogic_todo_app/features/to_sell/presentation/widgets/item_to_sell_card.dart';
@@ -26,10 +27,7 @@ class _ToSellPageState extends State<ToSellPage> {
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBackground,
       appBar: AppBar(
-        title: const Text(
-          'To Sell',
-          style: TextStyle(color: Colors.white),
-        ),
+        title: const Text('To Sell', style: TextStyle(color: Colors.white)),
         backgroundColor: AppTheme.toSellColor,
         foregroundColor: Colors.white,
         iconTheme: const IconThemeData(color: Colors.white),
@@ -83,9 +81,7 @@ class _ToSellPageState extends State<ToSellPage> {
         builder: (context, state) {
           if (state is ToSellLoading) {
             return const Center(
-              child: CircularProgressIndicator(
-                color: AppTheme.toSellColor,
-              ),
+              child: CircularProgressIndicator(color: AppTheme.toSellColor),
             );
           }
 
@@ -101,11 +97,11 @@ class _ToSellPageState extends State<ToSellPage> {
             return RefreshIndicator(
               onRefresh: () async {
                 context.read<ToSellBloc>().add(
-                      LoadItemsToSell(
-                        category: state.category,
-                        isSold: state.isSold,
-                      ),
-                    );
+                  LoadItemsToSell(
+                    category: state.category,
+                    isSold: state.isSold,
+                  ),
+                );
               },
               color: AppTheme.toSellColor,
               child: ListView.builder(
@@ -122,8 +118,8 @@ class _ToSellPageState extends State<ToSellPage> {
                     onTap: () {
                       if (state.isSelectionMode) {
                         context.read<ToSellBloc>().add(
-                              ToggleItemSelection(item.id),
-                            );
+                          ToggleItemSelection(item.id),
+                        );
                       } else {
                         _navigateToEdit(item);
                       }
@@ -132,8 +128,8 @@ class _ToSellPageState extends State<ToSellPage> {
                       if (!state.isSelectionMode) {
                         context.read<ToSellBloc>().add(ToggleSelectionMode());
                         context.read<ToSellBloc>().add(
-                              ToggleItemSelection(item.id),
-                            );
+                          ToggleItemSelection(item.id),
+                        );
                       }
                     },
                     onDelete: () => _confirmDelete(item),
@@ -169,9 +165,9 @@ class _ToSellPageState extends State<ToSellPage> {
           const SizedBox(height: 16),
           Text(
             'No items to sell',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: AppTheme.textSecondary,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(color: AppTheme.textSecondary),
           ),
           const SizedBox(height: 8),
           Text(
@@ -205,9 +201,9 @@ class _ToSellPageState extends State<ToSellPage> {
           const SizedBox(height: 16),
           Text(
             'Something went wrong',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: AppTheme.textSecondary,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(color: AppTheme.textSecondary),
           ),
           const SizedBox(height: 8),
           Padding(
@@ -237,33 +233,51 @@ class _ToSellPageState extends State<ToSellPage> {
   void _navigateToAdd() async {
     final result = await Navigator.push<ItemToSell>(
       context,
-      MaterialPageRoute(
-        builder: (context) => const AddEditItemPage(),
-      ),
+      MaterialPageRoute(builder: (context) => const AddEditItemPage()),
     );
 
     if (result != null && mounted) {
       final now = DateTime.now();
-      final newItem = ItemToSell(
-        id: const Uuid().v4(),
-        name: result.name,
-        description: result.description,
-        price: result.price,
-        quantity: result.quantity,
-        category: result.category,
-        createdAt: now,
-        updatedAt: now,
-      );
-      context.read<ToSellBloc>().add(AddItem(newItem));
+      final syncState = context.read<SyncBloc>().state;
+      final isOnline = syncState is SyncIdle && syncState.isOnline;
+
+      if (isOnline) {
+        final newItem = ItemToSell(
+          id: const Uuid().v4(),
+          name: result.name,
+          description: result.description,
+          price: result.price,
+          quantity: result.quantity,
+          category: result.category,
+          createdAt: now,
+          updatedAt: now,
+          isSynced: true,
+        );
+        context.read<ToSellBloc>().add(AddItem(newItem));
+      } else {
+        final itemData = {
+          'id': const Uuid().v4(),
+          'name': result.name,
+          'description': result.description,
+          'price': result.price,
+          'quantity': result.quantity,
+          'category': result.category,
+          'created_at': now.toIso8601String(),
+          'updated_at': now.toIso8601String(),
+          'is_sold': 0,
+          'sold_at': null,
+        };
+        context.read<SyncBloc>().add(CreateItemOfflineEvent(itemData));
+        // Reload items to show the new item
+        context.read<ToSellBloc>().add(const LoadItemsToSell(isSold: false));
+      }
     }
   }
 
   void _navigateToEdit(ItemToSell item) async {
     final result = await Navigator.push<ItemToSell>(
       context,
-      MaterialPageRoute(
-        builder: (context) => AddEditItemPage(item: item),
-      ),
+      MaterialPageRoute(builder: (context) => AddEditItemPage(item: item)),
     );
 
     if (result != null && mounted) {
@@ -287,9 +301,7 @@ class _ToSellPageState extends State<ToSellPage> {
               Navigator.pop(context);
               this.context.read<ToSellBloc>().add(DeleteItem(item.id));
             },
-            style: TextButton.styleFrom(
-              foregroundColor: AppTheme.errorColor,
-            ),
+            style: TextButton.styleFrom(foregroundColor: AppTheme.errorColor),
             child: const Text('Delete'),
           ),
         ],
@@ -313,9 +325,7 @@ class _ToSellPageState extends State<ToSellPage> {
               Navigator.pop(context);
               this.context.read<ToSellBloc>().add(BulkDelete(ids));
             },
-            style: TextButton.styleFrom(
-              foregroundColor: AppTheme.errorColor,
-            ),
+            style: TextButton.styleFrom(foregroundColor: AppTheme.errorColor),
             child: const Text('Delete'),
           ),
         ],
@@ -337,12 +347,10 @@ class _ToSellPageState extends State<ToSellPage> {
           TextButton(
             onPressed: () {
               Navigator.pop(context);
-              final updatedItem = item.copyWith(
-                isSold: true,
-                soldAt: DateTime.now(),
-                updatedAt: DateTime.now(),
+              this.context.read<SyncBloc>().add(SellItemOfflineEvent(item.id));
+              this.context.read<ToSellBloc>().add(
+                const LoadItemsToSell(isSold: false),
               );
-              this.context.read<ToSellBloc>().add(UpdateItem(updatedItem));
               ScaffoldMessenger.of(this.context).showSnackBar(
                 SnackBar(
                   content: Text('${item.name} marked as sold'),
@@ -350,9 +358,7 @@ class _ToSellPageState extends State<ToSellPage> {
                 ),
               );
             },
-            style: TextButton.styleFrom(
-              foregroundColor: AppTheme.successColor,
-            ),
+            style: TextButton.styleFrom(foregroundColor: AppTheme.successColor),
             child: const Text('Sell'),
           ),
         ],
@@ -376,4 +382,3 @@ class _ToSellPageState extends State<ToSellPage> {
     );
   }
 }
-

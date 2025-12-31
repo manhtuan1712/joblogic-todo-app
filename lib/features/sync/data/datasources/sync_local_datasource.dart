@@ -16,6 +16,7 @@ abstract class SyncLocalDataSource {
   Future<void> markItemAsSold(String itemId);
   Future<Map<String, dynamic>?> getItemToSell(String itemId);
   Future<void> updateItemSyncStatus(String itemId, bool isSynced);
+  Future<void> createItemOffline(Map<String, dynamic> itemData);
 }
 
 class SyncLocalDataSourceImpl implements SyncLocalDataSource {
@@ -130,5 +131,26 @@ class SyncLocalDataSourceImpl implements SyncLocalDataSource {
       where: '${DbConstants.columnId} = ?',
       whereArgs: [itemId],
     );
+  }
+
+  @override
+  Future<void> createItemOffline(Map<String, dynamic> itemData) async {
+    final db = await databaseHelper.database;
+    final now = DateTime.now();
+
+    final itemWithSync = Map<String, dynamic>.from(itemData);
+    itemWithSync[DbConstants.columnIsSynced] = 0;
+
+    await db.insert(DbConstants.tableItemToSell, itemWithSync);
+
+    final syncItem = SyncItemModel(
+      id: _uuid.v4(),
+      action: AppConstants.actionCreate,
+      payload: jsonEncode(itemData),
+      status: AppConstants.syncPending,
+      createdAt: now,
+    );
+
+    await db.insert(DbConstants.tableSyncQueue, syncItem.toJson());
   }
 }

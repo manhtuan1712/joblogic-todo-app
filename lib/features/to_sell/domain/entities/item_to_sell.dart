@@ -24,7 +24,7 @@ class ItemToSell extends Equatable {
     required this.updatedAt,
     this.isSold = false,
     this.soldAt,
-    this.isSynced = false,
+    this.isSynced = true, 
   });
 
   ItemToSell copyWith({
@@ -57,17 +57,16 @@ class ItemToSell extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        name,
-        description,
-        price,
-        quantity,
-        category,
-        createdAt,
-        updatedAt,
-        isSold,
-        soldAt,
-        isSynced,
-      ];
+    id,
+    name,
+    description,
+    price,
+    quantity,
+    category,
+    createdAt,
+    updatedAt,
+    isSold,
+    soldAt,
+    isSynced,
+  ];
 }
-
